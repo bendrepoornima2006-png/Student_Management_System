@@ -1,0 +1,6 @@
+_pycache_/
+*.pyc
+venv/
+.env
+students.db
+static/uploads/
