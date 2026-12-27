@@ -36,6 +36,17 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
+def clear_all_students():
+    conn = get_db_connection()
+
+    conn.execute("DELETE FROM students")
+    conn.execute(
+        "DELETE FROM sqlite_sequence WHERE name='students'"
+    )
+
+    conn.commit()
+    conn.close()
+
 
 # Create database table
 def create_database():
@@ -362,6 +373,6 @@ def logout():
 
     return redirect("/login")
 
+create_database()
 if __name__ == "__main__":
-    create_database()
     app.run(debug=True)
