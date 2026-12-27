@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Student Profile</h1>
+
+    <div class="container">
+        <h2>{{ student.name }}</h2>
+
+        {% if student.photo %}
+        <img src="{{ url_for('static', filename='uploads/' + student.photo) }}"
+         alt="Student Photo"
+         width="150"
+         height="150"
+         style="object-fit: cover; border-radius: 10px;">
+        {% else %}
+            <p>No photo uploaded.</p>
+        {% endif %}
+
+        <p><b>Student ID:</b> {{ student.id }}</p>
+        <p><b>Email:</b> {{ student.email }}</p>
+        <p><b>Course:</b> {{ student.course }}</p>
+        <p><b>Phone:</b> {{ student.phone or 'Not available' }}</p>
+        <p><b>Address:</b> {{ student.address or 'Not available' }}</p>
+        <p><b>Date of Birth:</b> {{ student.dob or 'Not available' }}</p>
+
+        <a href="/">Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

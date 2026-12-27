@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+    <h2>Student Management</h2>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#add-student">Add Student</a>
+        <a href="#student-records">Student Records</a>
+        <a href="/logout">Logout</a>
+
+    </div>
+
+</nav>
+
+<h1>Student Management System</h1>
+
+    <div class="dashboard">
+
+    <div class="card">
+        <h3>Total Students</h3>
+        <h2>{{ total_students }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Courses</h3>
+        <h2>{{ total_courses }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>System Status</h3>
+        <h2>Active</h2>
+    </div>
+
+</div>
+
+    <h2>Course-wise Student Summary</h2>
+
+<table>
+    <tr>
+        <th>Course Name</th>
+        <th>Total Students</th>
+    </tr>
+
+    {% for item in course_summary %}
+    <tr>
+        <td>{{ item.course }}</td>
+        <td>{{ item.total }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Course-wise Student Chart</h2>
+
+<div class="chart-container">
+    <canvas id="courseChart"></canvas>
+</div>
+
+<h2>Course Distribution</h2>
+
+<div class="chart-container">
+    <canvas id="coursePieChart"></canvas>
+</div>
+
+    <h2 id="add-student">Add New Student</h2>
+
+    <form action="/add" method="POST" enctype="multipart/form-data">
+
+    <label>Student Name:</label>
+    <input type="text" name="name"
+           placeholder="Enter name" required><br><br>
+
+    <label>Email:</label>
+    <input type="email" name="email"
+           placeholder="Enter email" required><br><br>
+
+    <label>Course:</label>
+    <input type="text" name="course"
+           placeholder="Enter course" required><br><br>
+
+    <label>Phone Number:</label>
+    <input type="tel" name="phone"
+           placeholder="Enter phone number" required><br><br>
+
+    <label>Address:</label>
+    <textarea name="address"
+              placeholder="Enter address" required></textarea><br><br>
+
+    <label>Date of Birth:</label>
+    <input type="date" name="dob" required><br><br>
+
+    <label>Student Photo : </label>
+    <input type="file" name="photo" accept="image/*"><br><br>
+
+    <button type="submit">Add Student</button>
+
+</form>
+
+    <h2 id="student-records">Student Records</h2>
+    <a href="/export">
+        <button type="button">Export to Excel</button>
+    </a>
+
+<table>
+    <tr>
+        <th>Photo</th>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Course</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Date of Birth</th>
+        <th>Action</th>
+        
+    </tr>
+
+    {% for student in students %}
+    <tr>
+        <td>
+    {% if student['photo'] %}
+        <img
+            src="{{ url_for('static', filename='uploads/' + student['photo']) }}"
+            width="60"
+            height="60"
+            style="object-fit: cover; border-radius: 50%;"
+        >
+    {% else %}
+        No Photo
+    {% endif %}
+</td>
+        <td>{{ student.id }}</td>
+        <td>{{ student.name }}</td>
+        <td>{{ student.email }}</td>
+        <td>{{ student.course }}</td>
+        <td>{{ student.phone or ' ' }}</td>
+        <td>{{ student.address or ' ' }}</td>
+        <td>{{ student.dob or ' ' }}</td>
+            
+        <td>
+            <a href="/view/{{ student.id }}">
+                <button type="button">View</button>
+            </a>
+
+            <a href="/edit/{{ student.id }}">
+                <button type="button">Edit</button>
+            </a>
+
+            <form action="/delete/{{ student.id }}"
+                  method="POST"
+                  style="display:inline;">
+
+                <button type="submit"
+                onclick="return confirm('Delete this student?')">
+                    Delete
+                </button>           
+            </form>
+             </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+<h2>Search Student</h2>
+
+<form action="/search" method="GET">
+
+    <input
+        type="text"
+        name="keyword"
+        placeholder="Search student by name">
+
+    <button type="submit">Search</button>
+
+    <a href="/">Show All Students</a>
+
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const courseLabels = {{ course_labels | tojson }};
+
+const courseValues = {{ course_values | tojson }};
+
+new Chart(document.getElementById('courseChart'), {
+    type: 'bar',
+
+    data: {
+        labels: courseLabels,
+
+        datasets: [{
+            label: 'Number of Students',
+            data: courseValues,
+            backgroundColor: '#2563eb'
+        }]
+    },
+
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('coursePieChart'), {
+    type: 'pie',
+    data: {
+        labels: courseLabels,
+        datasets: [{
+            data: courseValues,
+            backgroundColor: [
+                '#2563eb',
+                '#f59e0b',
+                '#10b981',
+                '#ef4444',
+                '#8b5cf6'
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+</script>
+
+</body>
+</html>
